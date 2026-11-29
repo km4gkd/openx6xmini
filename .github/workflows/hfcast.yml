@@ -34,6 +34,7 @@ jobs:
 
       - name: The ARMv7 binary for the radios
         run: |
-          sudo apt-get update
+          # Ubuntu's archive answers 521 from its CDN now and then; retry rather than fail the job
+          for i in 1 2 3; do sudo apt-get update && break; [ "$i" = 3 ] && exit 100; sleep 20; done
           sudo apt-get install -y gcc-arm-linux-gnueabihf
           CC=arm-linux-gnueabihf-gcc tools/hfcast/build.sh
