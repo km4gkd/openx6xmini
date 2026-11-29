@@ -292,11 +292,10 @@ grep -q "^${GUI_VAR}_CONF_OPTS += -DHFCAST_BINARY=$HFCAST_BIN" $GUI_MK
 
 echo "== aether-x6100-control: the tree's buildroot ships CMake 3.22, its v0.16.3 asks for 3.23 for nothing"
 # X6100Control v0.16.3's cmake_minimum_required(3.23) is boilerplate: the tag uses no 3.23
-# feature. One patch into the package's patches dir (which buildroot reads by itself) relaxes
-# it; a buildroot with 3.23+ or upstream lowering the number retires it. Our images before
-# this tag never met it.
-mkdir -p $EXT/package/aether-x6100-control/patches
-cp $GUI/buildroot/patches/aether-x6100-control-cmake-3.22.patch $EXT/package/aether-x6100-control/patches/
+# feature. One patch beside the package's .mk (2022.11 reads PKGDIR itself, as the rtw88
+# patch copy does) relaxes it; a buildroot with 3.23+ or upstream lowering the number
+# retires it. Our images before this tag never met it.
+cp $GUI/buildroot/patches/aether-x6100-control-cmake-3.22.patch $EXT/package/aether-x6100-control/
 
 echo "== Build"
 cd $BR/build
