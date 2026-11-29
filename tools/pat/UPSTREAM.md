@@ -264,6 +264,12 @@ not end a connection (the bench X6100, 19 Nov).
   Pat dials; APP > Mail's Abort and the API reach the switch. With tests
   (`app/radio_modem_test.go`: a stand-in switch that waits, one that ignores SIGTERM, and Connect).
   The radio's own: not for upstream.
+- `0012-prediction-power.patch`: the gateway list predicts at the radio's power, not Pat's fixed 50 W
+  (#2's companion). `prediction.transmit_power` in the config says what the host sends Winlink at
+  (the supervisor writes the radio's cap); rmslist takes it for the VOACAP deck's antenna cards, and
+  50 W stays the default wherever the config says nothing, so laptop Pat is unchanged. The list then
+  shows the paths those watts can work; a 5 W radio was being promised paths it cannot hold. Our
+  build only: upstream's own TODO (making it configurable) is left as the patch resolves it.
 
 `pat_ui_test.js` (ours, not in a patch) runs Pat's mailbox and configuration pages and their
 scripts from a patched source in jsdom, against a stand-in for Pat's server that answers with such
