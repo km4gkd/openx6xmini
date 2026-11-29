@@ -296,12 +296,17 @@ sed -i "/_CONF_OPTS += -DHFCAST_BINARY=/d" $GUI_MK
 sed -i "s|^\$(eval \$(cmake-package))|${GUI_VAR}_CONF_OPTS += -DHFCAST_BINARY=$HFCAST_BIN\n&|" $GUI_MK
 grep -q "^${GUI_VAR}_CONF_OPTS += -DHFCAST_BINARY=$HFCAST_BIN" $GUI_MK
 
-echo "== aether-x6100-control: the tree's buildroot ships CMake 3.22, its v0.16.3 asks for 3.23 for nothing"
-# X6100Control v0.16.3's cmake_minimum_required(3.23) is boilerplate: the tag uses no 3.23
-# feature. One patch beside the package's .mk (2022.11 reads PKGDIR itself, as the rtw88
-# patch copy does) relaxes it; a buildroot with 3.23+ or upstream lowering the number
-# retires it. Our images before this tag never met it.
-cp $GUI/buildroot/patches/aether-x6100-control-cmake-3.22.patch $EXT/package/aether-x6100-control/
+echo "== cmake: X6100Control v0.16.3 really does need 3.23 (install TARGETS ... FILE_SET HEADERS), the tree's buildroot ships 3.22.3: bump the tree's cmake package to 3.25.3 (an LTS that has FILE_SET and still accepts the older cmake_minimum_required of every other package in the tree). Retire when the tree moves to a buildroot with cmake >= 3.23; the guard stops here if it already moved"
+grep -q "^CMAKE_VERSION_MAJOR = 3.22$" $BR/buildroot/package/cmake/cmake.mk \
+    || { echo "the tree's buildroot no longer ships cmake 3.22: re-check whether this bump is still wanted"; exit 1; }
+sed -i 's/^CMAKE_VERSION_MAJOR = 3.22$/CMAKE_VERSION_MAJOR = 3.25/' $BR/buildroot/package/cmake/cmake.mk
+cat > $BR/buildroot/package/cmake/cmake.hash <<'HASH'
+# From https://cmake.org/files/v3.25/cmake-3.25.3-SHA-256.txt
+sha256  cc995701d590ca6debc4245e9989939099ca52827dd46b5d3592f093afe1901c  cmake-3.25.3.tar.gz
+
+# Locally calculated
+sha256  352396f7f158a827713e1be662d5fc394f19228f72a4e40f4d1a634fc1a7074b  Copyright.txt
+HASH
 
 echo "== Build"
 cd $BR/build
