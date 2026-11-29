@@ -119,14 +119,14 @@ jobs:
     # Always keep the image and the bundle as workflow artifacts: branch runs have no
     # release to attach to, and on a tag they survive a failed Release step.
     - name: Upload image
-      uses: code.forgejo.org/forgejo/upload-artifact@v5
+      uses: https://code.forgejo.org/forgejo/upload-artifact@v5
       with:
         name: ${{ env.X6CI_IMG }}.zip
         path: ${{ env.X6CI_IMAGES }}/${{ env.X6CI_IMG }}.zip
         retention-days: 30
 
     - name: Upload update bundle
-      uses: code.forgejo.org/forgejo/upload-artifact@v5
+      uses: https://code.forgejo.org/forgejo/upload-artifact@v5
       with:
         name: ${{ env.X6CI_BUNDLE }}
         path: ${{ env.X6CI_IMAGES }}/${{ env.X6CI_BUNDLE }}
