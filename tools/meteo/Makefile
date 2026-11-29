@@ -9,7 +9,7 @@
 #   answer; its files in build/data.
 # - meteo_test.py: the helper (rootfs/usr/sbin/x6100-meteo) with the services' answers saved in samples/, its network
 #   a stand-in: nothing goes to any service. BOTTLE: a folder with bottle.py, by default the radio's own from a
-#   buildroot tree built next to this repository, as in tools/flights; without it the web page's part is skipped.
+#   buildroot tree built next to this repository; without it the web page's part is skipped.
 TOP    := ../..
 SRC    := $(TOP)/src
 LVGL   ?= $(TOP)/lvgl

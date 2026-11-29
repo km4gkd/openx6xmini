@@ -23,8 +23,7 @@
  *                                                        place typed as Settings > General > STATION > Weather from
  *                                                        says, else the place of its country), "src":"" without any;
  *                                                        "place" the one typed; the country, the GUI's language and
- *                                                        APP > Weather > Notices. For the web Flights page (which
- *                                                        leaves "Country" aside) and the web Weather page
+ *                                                        APP > Weather > Notices. For the web Weather page
  *  The values are checked here and applied on the LVGL thread through the scheduler, as the
  *  Settings pages apply them.
  *
@@ -444,7 +443,7 @@ static const char *tune(cJSON *req) {
     return t.err;
 }
 
-/* The web Flights and Weather pages: where the radio is, read on the LVGL thread (the locator is a setting), this
+/* The web Weather page: where the radio is, read on the LVGL thread (the locator is a setting), this
  * thread waiting */
 typedef struct {
     double      lat, lon;

@@ -632,7 +632,7 @@ class Web(unittest.TestCase):
             return [line.split() for line in f.read().splitlines()]
 
     def test_grid_center(self):
-        gc = WEB[0].locator_center   # shared with the Flights page
+        gc = WEB[0].locator_center
         self.assertEqual(gc("JO20"), (50.5, 5.0))
         lat, lon = gc("jo20ab")
         self.assertAlmostEqual(lat, 50 + 1 / 24 + 1 / 48)

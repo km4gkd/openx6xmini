@@ -9,7 +9,7 @@ target_sources(${PROJECT_NAME} PUBLIC
     gui_events.c msg_box.c msg_note.c front_keys.c kbd_rollover.c kbd_hyper.c kbd_keymap.c kbd_layout.c kbd_ptt.c
     mic_keys.c clock.c bat_est.c bat_watch.c info_bar.c smeter.c
     band_names.cpp tx_meters.c
-    audio.c audio_owner.c mfk_control.cpp cw.cpp cw_decoder.c cw_parse.c text_panel.cpp
+    audio.c mfk_control.cpp cw.cpp cw_decoder.c cw_parse.c text_panel.cpp
     rtty.c screen_shot.c screen_rec.c avi_writer.c screen_light.c screen_idle.c screen_saver.c gps.c
     cat.cpp tci_ws.c tci_audio.c tci_server.c tci_ask.c cfg_socket.cpp wavelog_cat.c
     app_window.c settings_window.cpp swrscan_window.c ft8_window.c
@@ -32,13 +32,10 @@ target_sources(${PROJECT_NAME} PUBLIC
     freq_list.c
     ft8_udp.c
     pskreporter.c
-    freedv_report.c
     dxcc.c countries.c
     dialog_modes.c
     apps_menu.c
-    birdie.c dialog_birdie.c dialog_flights.c
-    dialog_zello.c zello.c voice_net.c voice_link.c voice_ptt.c dialog_svx.c svx.c svx_proto.c
-    dialog_dmr.c dmr_ambe.c dmr_proto.c
+    birdie.c dialog_birdie.c
     dialog_meteo.c meteo.c meteo_alerts.c
     first_start.c first_start_rule.c first_start_kbd.c
     dialog_cw_trainer.c cw_trainer_score.c
@@ -64,7 +61,6 @@ target_sources(${PROJECT_NAME} PUBLIC
     wefax_window.c wefax_bulletin.c wefax_viewer.c wefax_night.c wefax/decoder.c wefax/encoder.c wefax/plan.c
     wefax/quality.c wefax/thumb.c wefax/tilt.c wefax/night.c clock_sync.c clock_rule.c time_station.c
     navtex_window.c navtex/sitorb.c navtex/dsc.c
-    dialog_freedv.c freedv_rx.c freedv_text.c freedv_tx.c
     channel_list.c broadcast_db.c cJSON.c
     text_popup.c cw_encoder.c image_level.c start_trace.c
     cw_beacon.c
@@ -80,7 +76,6 @@ target_sources(${PROJECT_NAME} PUBLIC
     scan.c dialog_scan.c band_keep.c
     aero.c dialog_aero.c cb.c dialog_cb.c
     dialog_snake.c
-    dialog_iradio.c iradio_list.c
     remote_server.c
     control_owner.c
     winlink.c
@@ -146,26 +141,11 @@ endif()
 # radio backend's library, liquid-dsp and ft8_lib
 target_link_libraries(${PROJECT_NAME} PRIVATE
     PkgConfig::deps ${GPS_LIBS}
-    FT8 QTH CLUSTER FIELD WSPR CW_DECODER JS8 cfg mbe
+    FT8 QTH CLUSTER FIELD WSPR CW_DECODER JS8 cfg
     Threads::Threads
     lvgl lvgl::drivers
     ${HW_LIBS} liquid ft8
 )
-
-# RADE (FreeDV): freedv/rade_c and the Opus fork with FARGAN, built outside by tools/rade/build.sh
-# (include/rade and include/opus with the headers, lib/librade.a and lib/libopus.a). Without it the RADE app
-# opens and says so; freedv_rx.c is empty. Opus's DNN symbols are looked up by name inside the
-# libraries, hence --whole-archive for libopus, as rade_c's own CMake does
-set(RADE_PREFIX "" CACHE PATH "RADE built by tools/rade/build.sh (empty: the app without a decoder)")
-if(RADE_PREFIX)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE RADE_ENABLED=1)
-    target_include_directories(${PROJECT_NAME} PRIVATE
-        ${RADE_PREFIX}/include/rade ${RADE_PREFIX}/include/opus ${RADE_PREFIX}/include/opus/dnn
-        ${RADE_PREFIX}/include/opus/celt ${RADE_PREFIX}/include/opus/include)
-    target_link_libraries(${PROJECT_NAME} PRIVATE
-        ${RADE_PREFIX}/lib/librade.a
-        -Wl,--whole-archive ${RADE_PREFIX}/lib/libopus.a -Wl,--no-whole-archive m)
-endif()
 
 # For a debug build on the radio add to the target, compile and link:
 #   -g -O0 -fno-omit-frame-pointer -fasynchronous-unwind-tables (link: -g -rdynamic)

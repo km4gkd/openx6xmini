@@ -15,7 +15,7 @@ no callsign, so the first-start guide (src/first_start.c) would come up over eve
 marked done, unless --first-start leaves it to come up. The files of --tmp DIR go into the GUI's /tmp (S01multiboot's
 mark, x6100-multiboot). The build's image-required is hidden (no "new card image" note in the shots) unless
 --image-note keeps it. --serve CMD runs CMD (sh -c) in the sandbox before the GUI, in the background: a stand-in
-server on 127.0.0.1 for an app that needs one (the sandbox has no other network), as tools/dmr/fake_master.py --serve.
+server on 127.0.0.1 for an app that needs one (the sandbox has no other network).
 
 The sandbox (bwrap): the whole system read-only, the GUI's data folder and /tmp private, no
 network (no cluster spots: the shots are the same each run), no D-Bus (NetworkManager and BlueZ on

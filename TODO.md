@@ -135,37 +135,287 @@ Xiegu's newest bases, X6100 V1.1.9 and X6200 1.0.8, have no CESSB, and the X6200
 - **Before any image carries a patched base**: how it is flashed and rolled back safely (flashing a base needs the
   owner's go), and that a radio without it keeps working as today.
 
-## FreeDV: RADE and the Codec 2 modes (#37, #52)
+#
+#
+ 
+F
+r
+e
+e
+D
+V
+:
+ 
+R
+A
+D
+E
+ 
+a
+n
+d
+ 
+t
+h
+e
+ 
+C
+o
+d
+e
+c
+ 
+2
+ 
+m
+o
+d
+e
+s
+ 
+(
+#
+3
+7
+,
+ 
+#
+5
+2
+)
 
-Asked 2026-10-27 (#37; #52 asked the same and was closed for it). FreeDV's RADE (https://github.com/freedv/rade_c,
-with the FARGAN vocoder model from the Opus project) as a digital voice mode in APP, and FreeDV's older Codec 2
-modes (1600, 700D) with it. No date.
 
-- **In (experimental), from PR #130** (jochenhammes, 2026-10-31), finished by us 2026-11-12 for both radios: RADE V1
-  as APP > Modes > RADE, receive and send as record-then-send, like a voice message, through `tx_player_stream()` at
-  RADE's own power (`rade_pwr`, 0.5-3 W). The speech goes to Bluetooth headphones and to the TCI clients (the
-  VFO-Knob, the browser's Panel and Remote pages: `tci_server_speech_write()` in place of the RX audio); the app opens
-  only with one of them there. Built in the image and the bundle by tools/rade/build.sh from local-build.sh, every
-  download pinned. Still open: a decode of a real over on a radio (the X6100 or the air), the X6100's CPU, live speech
-  (needs the mic in Linux while transmitting, as below), RADE V2 and the Codec 2 modes.
-- **The audio path is there**: RADE is a modem in an SSB passband, and the digital apps (FT8, Winlink) already take
-  the receiver's audio into Linux and transmit audio from Linux (`radio_set_modem()`). What is new: the decoded
-  voice on the speaker while receiving, and the mic recorded in Linux while transmitting (`AUDIO_PLAY_VOICE_REC`),
-  the same path the CESSB entry above needs.
-- **CPU and memory are the question**: fventuri's multithreaded radae-nopy decodes in real time on an X6100, using
-  both cores (https://github.com/fventuri/x6100-buildroot, board/X6100/patches/radae-nopy). The encoder is the
-  heavy part (strijar, on a dual-core ARM), and transmitting needs it next to the GUI and the spectrum. RADE's
-  developers have efficiency work coming (peterbmarks, 2026-10-30): measure again when it is out. The FARGAN
-  model's memory on 1 GB.
-- **Not counted on**: fventuri's base firmware that streams audio and IQ over USART6 to Linux and back is a base
-  of its own, so a card image cannot rely on it.
-- **Codec 2 1600 and 700D** need far less CPU (they run on a microcontroller): a first step that
-  needs only the audio path.
-- **Reporting**: FreeDV Reporter (https://qso.freedv.org), #37: Reporter in the RADE app (off by default),
-  rootfs/usr/sbin/x6100-freedv-reporter as role report_wo. To see on the air: whether a QSY request reaches a
-  report_wo client (FreeDV's radio integrations connect that way; the server's code is not public), and the
-  callsigns FreeDV's own program sends once the receiver reads them.
 
+
+R
+e
+m
+o
+v
+e
+d
+ 
+o
+n
+ 
+t
+h
+e
+ 
+`
+m
+i
+n
+i
+`
+ 
+b
+r
+a
+n
+c
+h
+ 
+(
+F
+o
+r
+g
+e
+j
+o
+ 
+i
+s
+s
+u
+e
+ 
+1
+,
+ 
+2
+0
+2
+6
+-
+1
+1
+-
+2
+9
+)
+:
+ 
+t
+h
+e
+ 
+R
+A
+D
+E
+ 
+a
+p
+p
+,
+ 
+i
+t
+s
+ 
+`
+f
+r
+e
+e
+d
+v
+_
+*
+`
+
+
+s
+o
+u
+r
+c
+e
+s
+ 
+a
+n
+d
+ 
+t
+h
+e
+ 
+`
+t
+o
+o
+l
+s
+/
+r
+a
+d
+e
+`
+ 
+b
+u
+i
+l
+d
+ 
+a
+r
+e
+ 
+o
+u
+t
+ 
+o
+f
+ 
+t
+h
+i
+s
+ 
+f
+o
+r
+k
+;
+ 
+t
+h
+e
+ 
+m
+o
+d
+e
+ 
+e
+n
+t
+r
+y
+ 
+i
+s
+ 
+g
+o
+n
+e
+ 
+f
+r
+o
+m
+ 
+t
+h
+e
+
+
+M
+o
+d
+e
+s
+ 
+g
+r
+i
+d
+.
+ 
+U
+p
+s
+t
+r
+e
+a
+m
+ 
+k
+e
+e
+p
+s
+ 
+t
+h
+e
+ 
+w
+h
+o
+l
+e
+ 
+s
+t
+o
+r
+y
+ 
+a
+b
+o
+v
+e
+.
 ## Winlink over HF: Pat with ARDOP on the radio, Mercury and XARA (#18, #19, #43)
 
 Asked 2026-10-26 (issues #18 and #19). Winlink email from the radio alone, with a phone on its WiFi to read and
