@@ -1172,7 +1172,7 @@ static void mic_key_cb(lv_event_t *e) {
 
         /* Hand mic V/M: the CHANNELS window, not over an app that has the screen */
         case HKEY_VM: {
-            bool app_open = dialog_wefax->run || dialog_navtex->run || dialog_freedv->run || dialog_sstv->run || dialog_js8->run ||
+            bool app_open = dialog_wefax->run || dialog_navtex->run || dialog_sstv->run || dialog_js8->run ||
                             dialog_psk->run || dialog_olivia->run || dialog_jtty->run;
 
             if (!app_open && tap) dialog_construct(dialog_channels, obj);
