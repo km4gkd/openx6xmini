@@ -77,7 +77,14 @@ export GOPATH=$CACHE/gopath GOCACHE=$CACHE/gocache
 SRC=$(mktemp -d "$CACHE/pat/src.XXXXXX")
 trap 'rm -rf "$SRC"' EXIT
 echo "== Pat $PAT_TAG"
-git -c advice.detachedHead=false clone -q --depth 1 --branch "$PAT_TAG" "$PAT_REPO" "$SRC/pat"
+# github.com DNS on the LAN flaps intermittently (runs 29 and 32 died exactly here);
+# retry like the apt and download steps do.
+for attempt in 1 2 3; do
+    git -c advice.detachedHead=false clone -q --depth 1 --branch "$PAT_TAG" "$PAT_REPO" "$SRC/pat" && break
+    echo "   pat clone attempt $attempt failed, retrying"
+    rm -rf "$SRC/pat"
+    sleep 20
+done
 cd "$SRC/pat"
 HEAD=$(git rev-parse HEAD)
 [ "$HEAD" = "$PAT_COMMIT" ] || { echo "tools/pat/build.sh: $PAT_TAG is $HEAD, not the pinned $PAT_COMMIT"; exit 1; }
