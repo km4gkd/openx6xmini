@@ -55,12 +55,13 @@ jobs:
     # Our forks of Aether Radio's trees: an upstream change reaches an image only once merged into
     # the fork. local-build.sh warns on the run (and in its summary) when upstream has commits the
     # fork has not
+    # (a plain git clone, not actions/checkout: the action asks the forge for a repository named
+    # Guru-RF/..., and the forge has no such user; the fork is public on GitHub and needs no token)
     - name: Checkout buildroot
-      uses: actions/checkout@v4
-      with:
-        submodules: true
-        repository: Guru-RF/${{ matrix.tree }}
-        path: ${{ matrix.tree }}
+      run: |
+        git clone -q --depth 1 --recurse-submodules --shallow-submodules \
+          "https://github.com/Guru-RF/${{ matrix.tree }}.git" "${{ matrix.tree }}"
+        git -C "${{ matrix.tree }}" rev-parse HEAD
 
     # ccache kept between runs, one cache per radio. The cache key carries the time of the
     # run, so every run saves a new one and restores the latest by prefix.
