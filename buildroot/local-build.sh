@@ -290,6 +290,14 @@ sed -i "/_CONF_OPTS += -DHFCAST_BINARY=/d" $GUI_MK
 sed -i "s|^\$(eval \$(cmake-package))|${GUI_VAR}_CONF_OPTS += -DHFCAST_BINARY=$HFCAST_BIN\n&|" $GUI_MK
 grep -q "^${GUI_VAR}_CONF_OPTS += -DHFCAST_BINARY=$HFCAST_BIN" $GUI_MK
 
+echo "== aether-x6100-control: the tree's buildroot ships CMake 3.22, its v0.16.3 asks for 3.23 for nothing"
+# X6100Control v0.16.3's cmake_minimum_required(3.23) is boilerplate: the tag uses no 3.23
+# feature. One patch into the package's patches dir (which buildroot reads by itself) relaxes
+# it; a buildroot with 3.23+ or upstream lowering the number retires it. Our images before
+# this tag never met it.
+mkdir -p $EXT/package/aether-x6100-control/patches
+cp $GUI/buildroot/patches/aether-x6100-control-cmake-3.22.patch $EXT/package/aether-x6100-control/patches/
+
 echo "== Build"
 cd $BR/build
 # U-Boot's release tarball comes from ftp.denx.de (buildroot's mirror has the X6100's 2026.07, not the X6200's

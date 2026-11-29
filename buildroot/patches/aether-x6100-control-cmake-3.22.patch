@@ -1,0 +1,15 @@
+X6100Control v0.16.3 asks for CMake 3.23; the tree's buildroot (2022.11.x) ships
+3.22.3. Nothing in the project uses a 3.23 feature (grep of the tag for
+cmake_path, CMP013x, CONFIGURE_DEPENDS and the rest of the 3.23 additions: only
+the minimum line itself), so relax the number for our build. Aether's own images
+were built from older tags, which is why upstream never saw this; drop the patch
+when the tree moves to a buildroot with CMake >= 3.23, or upstream lowers it.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 3.23)
++cmake_minimum_required(VERSION 3.22)
+ 
+ project(
+   AetherX6100Control
