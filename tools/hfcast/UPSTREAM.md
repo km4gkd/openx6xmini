@@ -63,10 +63,14 @@ no data tree at all.
   `buildroot/local-build.sh`, as for XARA). `Cargo.lock` has no dependencies, so nothing is fetched.
   Stripped, `--remap-path-prefix`, no cargo config read (the same checks tools/xara makes).
 - Checked: a 32-bit ARM ELF needing only `libc.so.6`, `libm.so.6`, `libgcc_s.so.1` and
-  `ld-linux-armhf.so.3`, at most glibc 2.36. Measured (Debian 14.2's arm-linux-gnueabihf-gcc, the
-  closest PC cross-gcc to the radios'): 1510740 bytes, needs glibc 2.35, SHA-256
-  `fe8d63e0c8d71ff27e3c038d42fcb836a6d9e0f23593d1ad7d97376a25a01570`; it answers `/version` and a
-  full listing under qemu-arm. The buildroot gcc build (the image's) not measured yet.
+  `ld-linux-armhf.so.3`, at most glibc 2.36. Measured twice: with Debian 14.2's
+  arm-linux-gnueabihf-gcc, 1510740 bytes, needs glibc 2.35, SHA-256
+  `fe8d63e0c8d71ff27e3c038d42fcb836a6d9e0f23593d1ad7d97376a25a01570`; with the Arm GNU
+  toolchain 12.3.Rel1 CI downloads instead of Ubuntu's apt (whose archive 521s from our
+  runner network), 1502512 bytes, needs glibc 2.35, SHA-256
+  `f8034311946dcc9c44033e6a72aaf04c3dbb4e997e20aaac0ac7b6778e7dd70e`. Both answer `/version`
+  and a full listing under qemu-arm. The buildroot gcc build (the image's) not measured yet;
+  the image CI carries the check.
 - Kept as `$HOME/.cache/openx6x00/hfcast/hfcast-<ver>-<commit>-rust<ver>-<target>-<hash>/hfcast-predict`,
   the hash over the patch, this script and the linker; beside it `doc/`: hfcast's `LICENSE` (Apache-2.0),
   its `NOTICE` (what the coefficient data is, array by array), its `docs/licence.md` (how that was
