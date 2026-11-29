@@ -243,6 +243,12 @@ grep -q "cpu-supply" $DTS || printf '\n&cpu0 {\n\tcpu-supply = <&reg_dcdc3>;\n};
 grep -A1 "^&cpu0" $DTS
 
 grep -q "^BR2_ROOTFS_DEVICE_TABLE=" $DEFCONFIG || echo "BR2_ROOTFS_DEVICE_TABLE=\"system/device_table.txt \$(BR2_EXTERNAL_${M}_PATH)/board/$M/linux/device_table.txt\"" >> $DEFCONFIG
+# Package tarballs are fetched from the LAN S3 cache (rustfs CT712) before any
+# internet mirror: a hit is instant, a miss falls back to the usual sites and the
+# hourly ox-dl-sync timer on the runner CT uploads it, so the cache fills itself
+# and a dead or flaky upstream mirror (boostorg.jfrog.io is gone for good) can
+# neither slow a build nor stop one. Keep the bucket in step with $BR/buildroot/dl.
+grep -q "^BR2_PRIMARY_MIRROR=" $DEFCONFIG || echo 'BR2_PRIMARY_MIRROR="http://192.168.1.72:9000/buildroot-dl"' >> $DEFCONFIG
 for o in CONFIG_USB_NET_RNDIS_HOST=m CONFIG_IP_ADVANCED_ROUTER=y CONFIG_IP_MULTIPLE_TABLES=y; do
     grep -q "^$o" $KERNEL_DEFCONFIG || echo "$o" >> $KERNEL_DEFCONFIG
 done
