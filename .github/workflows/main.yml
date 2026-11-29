@@ -51,12 +51,15 @@ jobs:
     # git-fetch (aether-x6100-control) — nothing else in the job touches git.
     - name: git goes through the LAN mirrors
       run: |
-        g="http://hermes-agent:${GIT_TOKEN}@192.168.1.70:3000/mirrors"
+        g="http://hermes-agent:${GIT_TOKEN:?the runner config must carry GIT_TOKEN}@192.168.1.70:3000/mirrors"
         git config --global url."$g/lvgl.git".insteadOf https://github.com/gdyuldin/lvgl.git
         git config --global url."$g/buildroot.git".insteadOf https://github.com/buildroot/buildroot
         git config --global url."$g/buildroot.git".insteadOf https://github.com/buildroot/buildroot.git
         git config --global url."$g/X6100Control.git".insteadOf https://github.com/OpenX6100/X6100Control
         git config --global url."$g/pat.git".insteadOf https://github.com/la5nta/pat
+        # fail here, not three steps later, if the token or a mirror is broken
+        git ls-remote "$g/AetherX6100Buildroot.git" HEAD > /dev/null
+        git ls-remote "$g/lvgl.git" HEAD > /dev/null
 
     # (GitHub's free-disk-space step is dropped for our own runner: the runner LXC is a
     # 100 GB volume with room, and the action is not on the Actions mirror anyway.)
@@ -68,8 +71,17 @@ jobs:
     - name: Checkout GUI
       uses: actions/checkout@v4
       with:
-        submodules: true
         path: x6100_gui
+        # (submodules stay with us: checkout@v4's own submodule fetch stamps a GLOBAL
+        # http.<forge-host>.extraheader with the job token — the token has no access to
+        # the private mirrors org and every LAN submodule clone 403s, run 37. No
+        # persist-credentials either, so the host extraheader never reaches later steps.)
+        submodules: false
+        persist-credentials: false
+
+    - name: GUI submodules via the LAN
+      run: |
+        git -C x6100_gui submodule update --init --recursive
 
     # Our forks of Aether Radio's trees: an upstream change reaches an image only once merged into
     # the fork, and only when AETHER_TREE_SHA is bumped to it (see the LAN step above: the clone
