@@ -248,7 +248,10 @@ grep -q "^BR2_ROOTFS_DEVICE_TABLE=" $DEFCONFIG || echo "BR2_ROOTFS_DEVICE_TABLE=
 # hourly ox-dl-sync timer on the runner CT uploads it, so the cache fills itself
 # and a dead or flaky upstream mirror (boostorg.jfrog.io is gone for good) can
 # neither slow a build nor stop one. Keep the bucket in step with $BR/buildroot/dl.
-grep -q "^BR2_PRIMARY_MIRROR=" $DEFCONFIG || echo 'BR2_PRIMARY_MIRROR="http://192.168.1.72:9000/buildroot-dl"' >> $DEFCONFIG
+# (the symbol is BR2_PRIMARY_SITE, NOT *_MIRROR: Kconfig drops unknown defconfig
+# lines silently, which is how run 38 sailed past it — verify with
+# 'grep PRIMARY build/.config' after Configure if this ever misbehaves again)
+grep -q "^BR2_PRIMARY_SITE=" $DEFCONFIG || echo 'BR2_PRIMARY_SITE="http://192.168.1.72:9000/buildroot-dl"' >> $DEFCONFIG
 for o in CONFIG_USB_NET_RNDIS_HOST=m CONFIG_IP_ADVANCED_ROUTER=y CONFIG_IP_MULTIPLE_TABLES=y; do
     grep -q "^$o" $KERNEL_DEFCONFIG || echo "$o" >> $KERNEL_DEFCONFIG
 done
