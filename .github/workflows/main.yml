@@ -24,9 +24,11 @@ jobs:
           - model: x6100
             tree: AetherX6100Buildroot
             out: OpenX6X00-x6100
-          - model: x6200
-            tree: AetherX6200Buildroot
-            out: OpenX6X00-x6200
+          # (x6200 parked on this branch: the runner has four cores, and the night is for
+          # the X6100, the radio this change is being proved on)
+          #- model: x6200
+          #  tree: AetherX6200Buildroot
+          #  out: OpenX6X00-x6200
     defaults:
       run:
         shell: bash
@@ -37,18 +39,8 @@ jobs:
       X6CI_BUNDLE: ${{ matrix.out }}-${{ github.ref_name }}-update.tar.gz
 
     steps:
-    # A full buildroot build needs more room than the runner leaves free:
-    # drop the SDKs we do not use (the tool cache and the big packages stay)
-    - name: Free Disk Space (Ubuntu)
-      uses: jlumbroso/free-disk-space@main
-      with:
-        tool-cache: false
-        android: true
-        dotnet: true
-        haskell: true
-        large-packages: false
-        docker-images: true
-        swap-storage: true
+    # (GitHub's free-disk-space step is dropped for our own runner: the runner LXC is a
+    # 100 GB volume with room, and the action is not on the Actions mirror anyway.)
     - name: check free space
       run: |
         df -h
@@ -127,14 +119,14 @@ jobs:
     # Always keep the image and the bundle as workflow artifacts: branch runs have no
     # release to attach to, and on a tag they survive a failed Release step.
     - name: Upload image
-      uses: actions/upload-artifact@v4
+      uses: code.forgejo.org/forgejo/upload-artifact@v5
       with:
         name: ${{ env.X6CI_IMG }}.zip
         path: ${{ env.X6CI_IMAGES }}/${{ env.X6CI_IMG }}.zip
         retention-days: 30
 
     - name: Upload update bundle
-      uses: actions/upload-artifact@v4
+      uses: code.forgejo.org/forgejo/upload-artifact@v5
       with:
         name: ${{ env.X6CI_BUNDLE }}
         path: ${{ env.X6CI_IMAGES }}/${{ env.X6CI_BUNDLE }}
