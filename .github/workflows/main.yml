@@ -37,8 +37,27 @@ jobs:
       X6CI_IMAGES: ${{ matrix.tree }}/build/images
       X6CI_IMG: ${{ matrix.out }}-${{ github.ref_name }}-sdcard.img
       X6CI_BUNDLE: ${{ matrix.out }}-${{ github.ref_name }}-update.tar.gz
+      # the tested commit of the buildroot fork: a build only moves when this
+      # does (bump it deliberately after a base_update review, never by drift)
+      AETHER_TREE_SHA: 273083c94bbfd23325b6cbd2c296746202caf533
 
     steps:
+    # Every github fetch goes through our LAN pull-mirrors instead: WAN DNS to
+    # github flaps and killed runs 29, 32, 33 and 34 at exactly these clones.
+    # GIT_TOKEN (a read scope of the CI account) is set in the runner config on
+    # the runner CT, and the mirrors org is refreshed by mirror-sync API calls
+    # when base_update says a tree moved. The rewrites cover the lvgl submodule
+    # of this repository, buildroot's own submodule, and buildroot packages that
+    # git-fetch (aether-x6100-control) — nothing else in the job touches git.
+    - name: git goes through the LAN mirrors
+      run: |
+        g="http://hermes-agent:${GIT_TOKEN}@192.168.1.70:3000/mirrors"
+        git config --global url."$g/lvgl.git".insteadOf https://github.com/gdyuldin/lvgl.git
+        git config --global url."$g/buildroot.git".insteadOf https://github.com/buildroot/buildroot
+        git config --global url."$g/buildroot.git".insteadOf https://github.com/buildroot/buildroot.git
+        git config --global url."$g/X6100Control.git".insteadOf https://github.com/OpenX6100/X6100Control
+        git config --global url."$g/pat.git".insteadOf https://github.com/la5nta/pat
+
     # (GitHub's free-disk-space step is dropped for our own runner: the runner LXC is a
     # 100 GB volume with room, and the action is not on the Actions mirror anyway.)
     - name: check free space
@@ -53,14 +72,14 @@ jobs:
         path: x6100_gui
 
     # Our forks of Aether Radio's trees: an upstream change reaches an image only once merged into
-    # the fork. local-build.sh warns on the run (and in its summary) when upstream has commits the
-    # fork has not
-    # (a plain git clone, not actions/checkout: the action asks the forge for a repository named
-    # Guru-RF/..., and the forge has no such user; the fork is public on GitHub and needs no token)
+    # the fork, and only when AETHER_TREE_SHA is bumped to it (see the LAN step above: the clone
+    # comes from the mirrors org, not from github, and stops at the pinned commit)
     - name: Checkout buildroot
       run: |
-        git clone -q --depth 1 --recurse-submodules --shallow-submodules \
-          "https://github.com/Guru-RF/${{ matrix.tree }}.git" "${{ matrix.tree }}"
+        git clone -q \
+          "http://hermes-agent:${GIT_TOKEN}@192.168.1.70:3000/mirrors/${{ matrix.tree }}.git" "${{ matrix.tree }}"
+        git -C "${{ matrix.tree }}" checkout -q "$AETHER_TREE_SHA"
+        git -C "${{ matrix.tree }}" submodule update --init --recursive
         git -C "${{ matrix.tree }}" rev-parse HEAD
 
     # ccache kept between runs, one cache per radio. The cache key carries the time of the
