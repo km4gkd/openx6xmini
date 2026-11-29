@@ -248,42 +248,6 @@ def i_cb(p):         # a mobile set with its hand microphone: CB
     p.line([(70, 47), (83, 56), (83, 68)], w=p.w // 2 + 1)
     p.fill_box(73, 68, 93, 94, r=8)
 
-def i_flights(p):    # an aircraft seen from above, nose up: the Flights app
-    p.line([(50, 8), (57, 18), (57, 38), (92, 58), (92, 66), (57, 56), (57, 76), (70, 86), (70, 92), (50, 87),
-            (30, 92), (30, 86), (43, 76), (43, 56), (8, 66), (8, 58), (43, 38), (43, 18), (50, 8)], w=p.w // 2 + 2)
-
-def i_iradio(p):     # a radio set with its antenna and a wave: the Internet radio (the CX8ANM edition's drawing)
-    p.box(10, 40, 90, 86, r=8)
-    p.ring(36, 63, 11)
-    for y in (56, 70):
-        p.line([(58, y), (78, y)], w=p.w // 2 + 1)
-    p.line([(30, 40), (70, 12)], w=p.w // 2 + 1)
-    p.ring(74, 12, 8, w=p.w // 2 + 1, start=200, end=340)
-
-def i_zello(p):      # a cloud with a voice in it: talk over the internet (the Zello app; not the service's logo)
-    p.ring(26, 56, 16, start=90, end=270)
-    p.ring(46, 38, 20, start=180, end=320)
-    p.ring(72, 54, 18, start=235, end=90)
-    p.line([(26, 72), (72, 72)])
-    for x, h in ((38, 7), (50, 14), (62, 5)):
-        p.line([(x, 52 - h), (x, 52 + h)], w=p.w // 2 + 1)
-
-def i_svx(p):        # a reflector: stations around a hub, each linked to it (the SVXConnect app)
-    p.ring(50, 50, 12)
-    for x, y in ((16, 18), (84, 18), (16, 82), (84, 82)):
-        dx, dy = 50 - x, 50 - y
-        k = 12 / math.hypot(dx, dy)
-        p.line([(x + dx * 0.2, y + dy * 0.2), (50 - dx * k, 50 - dy * k)], w=p.w // 2 + 1)
-        p.dot(x, y, 7)
-
-def i_dmr(p):        # digital voice heard: a pulse train with the arcs of sound over it (the DMR app, listen only)
-    p.line([(6, 84), (6, 68), (24, 68), (24, 84), (42, 84), (42, 68), (60, 68), (60, 84), (78, 84), (78, 68),
-            (94, 68)], w=p.w // 2 + 1)
-    p.dot(50, 46, 7)
-    for r in (17, 31):
-        p.ring(50, 46, r, w=p.w // 2 + 1, start=205, end=335)
-
-
 def i_meteo(p):      # a sun behind a cloud: the Weather app
     p.ring(66, 30, 13)
     for a in (200, 245, 290, 335, 20):

@@ -55,7 +55,6 @@
 #include "dialog_bands.h"
 #include "dialog_propagation.h"
 #include "dialog_scan.h"
-#include "dialog_iradio.h"
 #include "dialog_aero.h"
 #include "dialog_cb.h"
 #include "ops_room.h"
@@ -76,7 +75,6 @@
 #include "channels.h"
 #include "broadcast_db.h"         /* SWL panel */
 #include "navtex_window.h"
-#include "dialog_freedv.h"
 #include "wefax_window.h"
 #include "dialog_js8.h"
 #include "freq_strip.h"
@@ -100,12 +98,7 @@
 #include "radio_controls.h"
 #include "apps_menu.h"
 #include "dialog_birdie.h"
-#include "dialog_flights.h"
-#include "dialog_zello.h"
 #include "dialog_meteo.h"
-#include "dialog_svx.h"
-#include "dialog_dmr.h"
-#include "voice_net.h"
 #include "first_start.h"
 #include "control_owner.h"
 #include "kbd_hyper.h"
@@ -518,13 +511,7 @@ static const char *app_name(press_action_t a) {
         case ACTION_APP_BIRDIE:     return "Birdie Cal";
         case ACTION_APP_PROPAGATION: return "Propagation";
         case ACTION_APP_SCAN:       return "Scanner";
-        case ACTION_APP_FREEDV:     return "RADE";
         case ACTION_APP_FIRST_START: return "First start";
-        case ACTION_APP_IRADIO:     return "Internet radio";
-        case ACTION_APP_ZELLO:      return "Zello";
-        case ACTION_APP_SVX:        return "SVXConnect";
-        case ACTION_APP_DMR:        return "DMR";
-        case ACTION_APP_FLIGHTS:    return "Flights";
         case ACTION_APP_AERO:       return "HF Air Band";
         case ACTION_APP_CB:         return "CB";
         case ACTION_APP_METEO:      return "Weather";
@@ -566,19 +553,13 @@ void main_screen_start_app(press_action_t app_action) {
         dialog_destruct();
         return;
     }
-    /* RADE's speech can't go to the speaker (the base plays no app audio there while it receives): it needs Bluetooth
-     * headphones or a TCI client, the browser's Panel and Remote pages too */
-    if (app_action == ACTION_APP_FREEDV && !dialog_freedv_can_open()) {
-        msg_schedule_long_text_fmt("RADE needs headphones, TCI or the browser");
-        return;
-    }
     close_apps();
     last_app = app_action;      /* before the cap goes on: main_screen_digital_app reads the two together */
 
     /* The digital apps open where they were last used */
     switch (app_action) {
         case ACTION_APP_FT8: case ACTION_APP_JS8: case ACTION_APP_WSPR: case ACTION_APP_SSTV:
-        case ACTION_APP_WEFAX: case ACTION_APP_NAVTEX: case ACTION_APP_FREEDV:
+        case ACTION_APP_WEFAX: case ACTION_APP_NAVTEX:
             dialog_app_memory(app_name(app_action));
             radio_set_digi_cap(true);
             break;
@@ -631,13 +612,7 @@ void main_screen_start_app(press_action_t app_action) {
         {ACTION_APP_BIRDIE, &dialog_birdie},
         {ACTION_APP_PROPAGATION, &dialog_propagation},
         {ACTION_APP_SCAN, &dialog_scan},
-        {ACTION_APP_FREEDV, &dialog_freedv},
         {ACTION_APP_FIRST_START, &dialog_first_start},
-        {ACTION_APP_IRADIO, &dialog_iradio},
-        {ACTION_APP_ZELLO, &dialog_zello},
-        {ACTION_APP_SVX, &dialog_svx},
-        {ACTION_APP_DMR, &dialog_dmr},
-        {ACTION_APP_FLIGHTS, &dialog_flights},
         {ACTION_APP_AERO, &dialog_aero},
         {ACTION_APP_CB, &dialog_cb},
         {ACTION_APP_METEO, &dialog_meteo},
@@ -701,8 +676,7 @@ void main_screen_action(press_action_t action) {
         default:
             /* Voice mode and battery info were removed but may still be stored: nothing */
             if ((action >= ACTION_APP_RTTY && action <= ACTION_APP_CHANNELS) || action == ACTION_APP_PROPAGATION ||
-                action == ACTION_APP_SCAN || action == ACTION_APP_IRADIO || action == ACTION_APP_ZELLO ||
-                action == ACTION_APP_FLIGHTS || action == ACTION_APP_AERO || action == ACTION_APP_CB ||
+                action == ACTION_APP_SCAN || action == ACTION_APP_AERO || action == ACTION_APP_CB ||
                 action == ACTION_APP_METEO || action == ACTION_APP_MAIL) {
                 main_screen_start_app(action);
             }
@@ -1060,12 +1034,7 @@ static void front_key_cb(lv_event_t *e) {
             break;
 
         case KEYPAD_PTT:
-            /* With an internet voice app open (Zello, SVXConnect) the key talks on its network and never keys the
-             * radio; a release goes where its press went, so the radio's own press is let go even if the app opened
-             * meanwhile (voice_ptt.h) */
-            if (!vnet_ptt_key(ev->state)) {
-                ptt_key(ev->state);
-            }
+            ptt_key(ev->state);
             break;
 
         case KEYPAD_VM:
@@ -1203,7 +1172,7 @@ static void mic_key_cb(lv_event_t *e) {
 
         /* Hand mic V/M: the CHANNELS window, not over an app that has the screen */
         case HKEY_VM: {
-            bool app_open = dialog_wefax->run || dialog_navtex->run || dialog_freedv->run || dialog_sstv->run || dialog_js8->run ||
+            bool app_open = dialog_wefax->run || dialog_navtex->run || dialog_sstv->run || dialog_js8->run ||
                             dialog_psk->run || dialog_olivia->run || dialog_jtty->run;
 
             if (!app_open && tap) dialog_construct(dialog_channels, obj);
