@@ -120,7 +120,7 @@ jobs:
       run: |
         pkgs="build-essential bc bison cpio curl device-tree-compiler diffutils dwarves file
               flex gawk libelf-dev libssl-dev lz4 make patch perl pkg-config python3 rsync
-              unzip wget xz-utils zip zstd"
+              sqlite3 unzip wget xz-utils zip zstd"
         for i in 1 2 3; do sudo apt-get update && break; [ "$i" = 3 ] && exit 100; sleep 20; done
         sudo apt-get install -y $pkgs
 
