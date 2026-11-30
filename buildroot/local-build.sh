@@ -248,10 +248,15 @@ grep -q "^BR2_ROOTFS_DEVICE_TABLE=" $DEFCONFIG || echo "BR2_ROOTFS_DEVICE_TABLE=
 # hourly ox-dl-sync timer on the runner CT uploads it, so the cache fills itself
 # and a dead or flaky upstream mirror (boostorg.jfrog.io is gone for good) can
 # neither slow a build nor stop one. Keep the bucket in step with $BR/buildroot/dl.
-# (the symbol is BR2_PRIMARY_SITE, NOT *_MIRROR: Kconfig drops unknown defconfig
-# lines silently, which is how run 38 sailed past it — verify with
+# (the symbol is BR2_PRIMARY_SITE, NOT *_MIRROR: Kconfig drops unknown defconfig lines
+# silently, which is how run 38 sailed past it — verify with
 # 'grep PRIMARY build/.config' after Configure if this ever misbehaves again)
 grep -q "^BR2_PRIMARY_SITE=" $DEFCONFIG || echo 'BR2_PRIMARY_SITE="http://192.168.1.72:9000/buildroot-dl"' >> $DEFCONFIG
+# The runner CT bind-mounts a download dir that survives between runs (the job's own
+# workspace volume is deleted when the job ends — run 39's ~300 downloads were gone
+# before the backfill could see them): with /ox-dl present, tarballs are not even
+# re-fetched on the next run, and the hourly timer copies the same dir to the S3 bucket
+if [ -d /ox-dl ]; then grep -q "^BR2_DL_DIR=" $DEFCONFIG || echo 'BR2_DL_DIR="/ox-dl"' >> $DEFCONFIG; fi
 for o in CONFIG_USB_NET_RNDIS_HOST=m CONFIG_IP_ADVANCED_ROUTER=y CONFIG_IP_MULTIPLE_TABLES=y; do
     grep -q "^$o" $KERNEL_DEFCONFIG || echo "$o" >> $KERNEL_DEFCONFIG
 done
