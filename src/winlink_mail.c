@@ -62,6 +62,10 @@ extern char **environ;
 #define POLL_S        15                 /* s between looks at Pat's state in the lists */
 #define POLL_FAST_S   2                  /* while Winlink starts or stops */
 #define CONFIRM_S     5                  /* s a second press has, for Connect and Delete */
+/* s for the modem chosen with the modem row to be ready: Pat restarts (15 s at most), the other one stops (Mercury
+ * with a session still up ends it on the air first, x6100-winlink's MERCURY_TERM_WAIT: 55 s at most), the chosen
+ * one starts */
+#define MODEM_WAIT_S  100
 #define TO_MAX        200
 #define SUBJECT_MAX   128                /* Pat refuses longer */
 #define BODY_MAX      8000               /* characters typed on the radio: Winlink over HF is slow */
@@ -85,7 +89,7 @@ static void destruct_cb(void);
 static void key_cb(lv_event_t *e);
 static void click_cb(lv_event_t *e);
 
-static buttons_page_t page_list_1, page_list_2;
+static buttons_page_t page_list_1, page_list_2, page_list_3;
 
 static dialog_t dialog = {
     .run          = false,
@@ -126,6 +130,12 @@ static time_t note_until;
 static time_t confirm_until;         /* Connect or Delete pressed once */
 static int    confirm_what;          /* 1 Connect, 2 Delete */
 static char   confirm_url[220];      /* the gateway Connect was pressed for */
+
+/* The modem asked for with the modem row: the one asked for, followed in the status until it is ready or did not
+ * come up */
+static bool   modem_moving;
+static char   modem_to[16], modem_to_name[16];
+static time_t modem_until;
 
 /* A view's number: a job's answer for a view that is gone (left, or built again) changes no view */
 static unsigned view_seq, res_seq;
@@ -168,6 +178,7 @@ static void show(void);
 static void refresh(void);
 static void set_view(view_t v);
 static void load_page(void);
+static void modem_followed(void);
 
 /* ---- Helpers run in a thread ------------------------------------------------------------------------------------- */
 
@@ -479,6 +490,35 @@ static const char *modem_name(void) {
 
 /* ---- Refresh: the state, the box shown --------------------------------------------------------------------------- */
 
+/* The modem asked for with the modem row, in the status just read: ready (Pat answers again, that modem runs and
+ * is on the radio's audio), not started (the supervisor's reason), or not there in time. Until then the status line
+ * says how far it is (show) */
+static void modem_followed(void) {
+    char t[160];
+
+    if (!modem_moving || !status) {
+        return;
+    }
+    plain(t, sizeof(t), jstr(status, "text"));
+    if (strcmp(jstr(status, "modem_choice"), modem_to)) {
+        modem_moving = false;       /* another one chosen meanwhile, on the Winlink page or by Pat's Connect */
+        say("#%06x Modem:# now %s, chosen elsewhere meanwhile", theme_hex(TC_warn), modem_name());
+    } else if (!winlink_on()) {
+        modem_moving = false;
+        say("Modem: %s, it starts with Winlink On", modem_to_name);
+    } else if (pat_up() && !strcmp(jstr(status, "modem_state"), "running") &&
+               (!strcmp(jstr(status, "modem"), "ready") || !strcmp(jstr(status, "modem"), "behind"))) {
+        modem_moving = false;
+        say("#%06x Modem: %s is ready#", theme_hex(TC_ok), modem_to_name);
+    } else if (!strcmp(jstr(status, "state"), "error") && !strcmp(jstr(status, "modem_state"), "stopped")) {
+        modem_moving = false;
+        say("#%06x Modem: %s did not start:# %s", theme_hex(TC_err), modem_to_name, t);
+    } else if (time(NULL) >= modem_until) {
+        modem_moving = false;
+        say("#%06x Modem: %s is not ready yet:# %s", theme_hex(TC_warn), modem_to_name, t);
+    }
+}
+
 static void view_done(int rc, cJSON *out) {
     cJSON *st, *ls;
 
@@ -515,11 +555,12 @@ static void view_done(int rc, cJSON *out) {
     } else {
         cJSON_Delete(ls);
     }
+    modem_followed();
     {
         const char *state = jstr(status, "state");
         bool        moving = winlink_on() ? !pat_up() : !strcmp(state, "stopping") || !strcmp(state, "starting");
 
-        next_poll = time(NULL) + (moving ? POLL_FAST_S : POLL_S);
+        next_poll = time(NULL) + (moving || modem_moving ? POLL_FAST_S : POLL_S);
     }
     if (sess_result_status_at == -1 && status && jstr(status, "last_text")[0] && sess_call[0] &&
         jint(status, "last_time", 0) >= sess_started - 5 && !strncmp(jstr(status, "last_gateway"), sess_call,
@@ -1070,6 +1111,12 @@ static void show(void) {
         lv_label_set_text(frame.status, note);
     } else if (confirm_until && time(NULL) < confirm_until) {
         /* the note says it */
+    } else if (modem_moving && view == V_LIST) {
+        char t[160];
+
+        plain(t, sizeof(t), status ? jstr(status, "text") : "");
+        lv_label_set_text_fmt(frame.status, "#%06x Modem: switching to %s...# %s", theme_hex(TC_warn), modem_to_name,
+                              t);
     } else if (view == V_LIST && status && winlink_on() && pat_up() && !strcmp(jstr(status, "password"), "none")) {
         lv_label_set_text_fmt(frame.status, "#%06x No Winlink password set:# Password (page 2) sets it",
                               theme_hex(TC_warn));
@@ -1131,6 +1178,7 @@ static void band_cb(button_data_t *b);
 static void connect_cb(button_data_t *b);
 static void abort_cb(button_data_t *b);
 static void prompt_cb(button_data_t *b);
+static void modem_go_cb(button_data_t *b);
 
 static const char *box_label(void) {
     static char s[64];
@@ -1154,21 +1202,82 @@ static const char *conn_label(void) {
     return sess_on || pat_busy() ? "Connection" : "Connect";
 }
 
-static button_data_t btn_l1      = {.type = BTN_TEXT, .label = "(MAIL 1:2)", .press = button_next_page_cb,
-                                    .hold = button_prev_page_cb, .next = &page_list_2, .prev = &page_list_2};
+/* The modem row (page 3): the three modems by the names x6100-winlink uses, the chosen one marked now and the
+ * one being switched to next */
+static const char *modem_row_label(const char *id, const char *name) {
+    static char s[32];
+
+    if (modem_moving && !strcmp(modem_to, id)) {
+        snprintf(s, sizeof(s), "%s\nnext", name);
+    } else if (!modem_moving && status && !strcmp(jstr(status, "modem_choice"), id)) {
+        snprintf(s, sizeof(s), "%s\nnow", name);
+    } else {
+        snprintf(s, sizeof(s), "%s", name);
+    }
+    return s;
+}
+
+static const char *modem_ardop_label(void)   { return modem_row_label("ardop", "ARDOP"); }
+static const char *modem_mercury_label(void) { return modem_row_label("mercury", "Mercury"); }
+static const char *modem_xara_label(void)    { return modem_row_label("xara", "XARA"); }
+
+/* A modem the helper lists among this radio's: false when its program is not on this radio, and the row's button
+ * for it is dark */
+static bool modem_listed(const char *id) {
+    const cJSON *all = status ? cJSON_GetObjectItemCaseSensitive(status, "modems") : NULL;
+    const cJSON *m;
+
+    if (!all || !cJSON_IsArray(all)) {
+        return true;                    /* the status not read yet: the press says why */
+    }
+    cJSON_ArrayForEach(m, all) {
+        if (!strcmp(jstr(m, "id"), id)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* The supervisor's answer to `modem`: it took the choice, or gave the reason it did not. The switch itself is
+ * followed in the status (modem_followed) */
+static void modem_done(int rc, cJSON *out) {
+    if (rc != 0 || !out) {
+        char e[160];
+
+        plain(e, sizeof(e), out ? jstr(out, "error") : "");
+        modem_moving = false;
+        say("#%06x Modem:# %s", theme_hex(TC_err), e[0] ? e : _("not changed"));
+        load_page();
+        return;
+    }
+    next_poll = 0;
+    refresh();
+}
+
+static button_data_t btn_l1      = {.type = BTN_TEXT, .label = "(MAIL 1:3)", .press = button_next_page_cb,
+                                    .hold = button_prev_page_cb, .next = &page_list_2, .prev = &page_list_3};
 static button_data_t btn_box     = {.type = BTN_TEXT_FN, .label_fn = box_label, .press = box_cb};
 static button_data_t btn_new     = {.type = BTN_TEXT, .label = "New", .press = new_cb};
 static button_data_t btn_conn    = {.type = BTN_TEXT_FN, .label_fn = conn_label, .press = connect_view_cb};
 static button_data_t btn_close   = {.type = BTN_TEXT, .label = "Close", .press = close_cb};
-static button_data_t btn_l2      = {.type = BTN_TEXT, .label = "(MAIL 2:2)", .press = button_next_page_cb,
-                                    .hold = button_prev_page_cb, .next = &page_list_1, .prev = &page_list_1};
+static button_data_t btn_l2      = {.type = BTN_TEXT, .label = "(MAIL 2:3)", .press = button_next_page_cb,
+                                    .hold = button_prev_page_cb, .next = &page_list_3, .prev = &page_list_1};
 static button_data_t btn_onoff   = {.type = BTN_TEXT_FN, .label_fn = onoff_label, .press = onoff_cb};
 static button_data_t btn_pass    = {.type = BTN_TEXT, .label = "Password", .press = password_cb};
 static button_data_t btn_refresh = {.type = BTN_TEXT, .label = "Refresh", .press = refresh_cb};
 static button_data_t btn_close2  = {.type = BTN_TEXT, .label = "Close", .press = close_cb};
+static button_data_t btn_l3        = {.type = BTN_TEXT, .label = "(MAIL 3:3)", .press = button_next_page_cb,
+                                      .hold = button_prev_page_cb, .next = &page_list_1, .prev = &page_list_2};
+static button_data_t btn_mod_ardop   = {.type = BTN_TEXT_FN, .label_fn = modem_ardop_label, .press = modem_go_cb};
+static button_data_t btn_mod_mercury = {.type = BTN_TEXT_FN, .label_fn = modem_mercury_label, .press = modem_go_cb};
+static button_data_t btn_mod_xara    = {.type = BTN_TEXT_FN, .label_fn = modem_xara_label, .press = modem_go_cb};
+static button_data_t btn_close3  = {.type = BTN_TEXT, .label = "Close", .press = close_cb};
 
 static buttons_page_t page_list_1 = {{&btn_l1, &btn_box, &btn_new, &btn_conn, &btn_close}};
+/* Close is on pages 1 and 3 (and Esc): the five buttons of page 2 are taken */
 static buttons_page_t page_list_2 = {{&btn_l2, &btn_onoff, &btn_pass, &btn_refresh, &btn_close2}};
+/* The modem row: each modem of this radio chosen straight, Pat restarting with it (after #322, #323) */
+static buttons_page_t page_list_3 = {{&btn_l3, &btn_mod_ardop, &btn_mod_mercury, &btn_mod_xara, &btn_close3}};
 
 static button_data_t  btn_rd      = {.type = BTN_TEXT, .label = "(READ 1:1)"};
 static button_data_t  btn_reply   = {.type = BTN_TEXT, .label = "Reply", .press = reply_cb};
@@ -1220,12 +1329,18 @@ static void load_page(void) {
     }
     switch (view) {
         case V_LIST:
-            if (cur != &page_list_1 && cur != &page_list_2) {
+            if (cur != &page_list_1 && cur != &page_list_2 && cur != &page_list_3) {
                 buttons_load_page(&page_list_1);
             } else {
                 buttons_refresh(&btn_box);
                 buttons_refresh(&btn_conn);
                 buttons_refresh(&btn_onoff);
+                buttons_refresh(&btn_mod_ardop);
+                buttons_refresh(&btn_mod_mercury);
+                buttons_refresh(&btn_mod_xara);
+                buttons_disabled(&btn_mod_ardop, !modem_listed("ardop"));
+                buttons_disabled(&btn_mod_mercury, !modem_listed("mercury"));
+                buttons_disabled(&btn_mod_xara, !modem_listed("xara"));
             }
             break;
         case V_READ:
@@ -1301,6 +1416,44 @@ static bool popup_first(void) {
         osk_end();
     }
     return true;
+}
+
+/* The modem row: this button's modem becomes the chosen one, as the Winlink page's Modem and Save: Pat restarts
+ * with it, the modem that runs stops and this one starts. Not during a connection (Pat restarts for another
+ * modem), and one switch at a time */
+static void modem_go_cb(button_data_t *b) {
+    const char *id   = b == &btn_mod_xara ? "xara" : b == &btn_mod_mercury ? "mercury" : "ardop";
+    const char *name = b == &btn_mod_xara ? "XARA" : b == &btn_mod_mercury ? "Mercury" : "ARDOP";
+
+    if (popup_first()) {
+        return;
+    }
+    if (!status) {
+        say("Wait: reading Winlink's state");
+        return;
+    }
+    if (pat_busy()) {
+        say("A connection is under way: the modem after it");     /* Pat restarts for another modem */
+        return;
+    }
+    if (modem_moving) {
+        say("Wait: switching to %s", modem_to_name);
+        return;
+    }
+    if (!strcmp(jstr(status, "modem_choice"), id)) {
+        say("%s is the modem already", name);
+        return;
+    }
+    snprintf(modem_to, sizeof(modem_to), "%s", id);
+    snprintf(modem_to_name, sizeof(modem_to_name), "%s", name);
+    if (!job_start(modem_done, NULL, SUPERVISOR, "modem", id, NULL)) {
+        say("Wait, still busy");
+        return;
+    }
+    modem_moving = true;
+    modem_until  = time(NULL) + MODEM_WAIT_S;
+    load_page();
+    show();
 }
 
 static void box_cb(button_data_t *b) {

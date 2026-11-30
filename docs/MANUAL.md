@@ -7147,7 +7147,8 @@ web mailbox.
   would put "?". If Pat asks something during a connection while you write,
   its question comes first; the message comes back after the answer, or with
   New.
-- Connect: Pat's gateway list for the modem chosen on the Winlink page (ARDOP,
+- Connect: Pat's gateway list for the modem chosen on page 3 or the
+  Winlink page (ARDOP,
   or the VARA HF gateways for Mercury and XARA), the nearest first, the ones
   called from the radio lately on top (`+`, on the band chosen). Band goes
   through the bands; the MFK, the arrows or a touch choose a gateway. The
@@ -7174,8 +7175,17 @@ web mailbox.
   modem start with the radio from then on), the Winlink password (kept on
   the radio and never shown, as the Winlink page keeps it; Pat starts again
   with it) and Refresh. The callsign is the radio's (Settings > General)
-  unless the Winlink page sets another; the modem and the bandwidths are set
-  on the Winlink page.
+  unless the Winlink page sets another; the bandwidths are set on the
+  Winlink page.
+- Page 3: the modem. ARDOP, Mercury (Mercury below) and XARA (XARA below),
+  each chosen with its own key: the one running now is marked `now`, and
+  pressing another goes through as the Winlink page's Modem and Save does
+  — Pat restarts, the modem that runs stops and the chosen one starts,
+  with the status line saying when it is ready. A modem this firmware does
+  not have is dark. Not while a connection is under way: the modem changes
+  after it. One switch at a time; a change made on the Winlink page or by
+  a connection's own switch of the modem takes precedence and the app says
+  so.
 - Closing the app leaves a connection running, as one from the web mailbox;
   APP > Mail shows it again ("A connection is under way") and Abort ends it.
 - The app holds neither the radio's audio nor its frequency, so it is not
