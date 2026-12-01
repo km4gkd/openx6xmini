@@ -1,6 +1,12 @@
-# OpenX6X00 by RF.Guru
+# OpenX6XMini — a smaller version of OpenX6X00
 
-**Website: [openx6x00.org](https://openx6x00.org/)**
+**OpenX6XMini** is my fork of [OpenX6X00](https://openx6x00.org/), trimmed
+down to a smaller version: the apps I do not use — **web radio, Zello,
+SVXConnect, DMR, Flights and RADE (FreeDV)** — are removed, with their
+windows, build parts and web-configurator pages; everything else stays as
+OpenX6X00 has it. Work happens on the `mini` branch, and features built
+here are carried back upstream to OpenX6X00 by cherry-pick. The rest of
+this README is OpenX6X00's own, kept whole so the origin stays clear.
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-on6ure-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/on6ure)
 
@@ -348,6 +354,22 @@ this project continues the open line. The X6200 runs the same GUI on Aether
 Radio's X6200 control library by gdyuldin. The GUI stays LGPL-2.1-or-later,
 the JS8, WSPR, JTTY and PSK Reporter parts are GPL-3, so the image as a whole is GPLv3,
 exactly as before. The copyright notices of every author stay in the files.
+
+### What this mini fork removes from OpenX6X00
+
+This repository is a fork of OpenX6X00 itself, kept smaller by removing the
+apps its owner does not use (issue #1, carried through the GUI, the build,
+the web configurator and this manual):
+
+- web radio;
+- Zello;
+- SVXConnect;
+- DMR (with its mbelib parts);
+- Flights;
+- RADE (FreeDV).
+
+Nothing else is taken away: every mode, app and setting of OpenX6X00 stays,
+and the fixes from upstream come in as the `mini` branch is kept current.
 
 ### What changed from the fork
 

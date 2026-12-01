@@ -1,4 +1,9 @@
-# OpenX6X00: manual
+# OpenX6XMini: manual
+
+This manual is for **OpenX6XMini**, the smaller fork of OpenX6X00: the
+apps its owner does not use — web radio, Zello, SVXConnect, DMR, Flights
+and RADE (FreeDV) — are removed, and everything else is OpenX6X00 as
+RF.Guru ships it.
 
 How to use every part of the firmware, and the reference tables. The short
 overview is the [README](../README.md). Each release on GitHub has this
