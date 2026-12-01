@@ -8,6 +8,16 @@ OpenX6X00 has it. Work happens on the `mini` branch, and features built
 here are carried back upstream to OpenX6X00 by cherry-pick. The rest of
 this README is OpenX6X00's own, kept whole so the origin stays clear.
 
+**This fork gives nothing that the main project does not have, and all of
+its work started there.** The full firmware with every app, its weekly
+releases, its manual, its issue board and its community are the main
+project's: **[openx6x00.org](https://openx6x00.org/)** and
+**[Guru-RF/OpenX6X00 on GitHub](https://github.com/Guru-RF/OpenX6X00)**.
+If you run this fork, please use and support the main project there too —
+bug reports, translations and
+[supporting RF.Guru's work](https://buymeacoffee.com/on6ure) are what keep
+the firmware this fork stands on moving.
+
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-on6ure-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/on6ure)
 
 Open firmware for the **Xiegu X6100** and **X6200**: a complete microSD image
